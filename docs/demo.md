@@ -5,6 +5,8 @@ permalink: /demo/
 
 # Presence Pair Demo QR
 
+For a demo in a desktop browser, open the [room-estimate showcase]({{ site.baseurl }}/showcase/).
+
 **Requires Presence Pair 1.0.0 build 220 or later.** This is a permanent,
 credential-free demonstration code. Build 219 has the preview under **Help >
 Pairing preview**, but cannot scan this new demo route.

@@ -14,6 +14,7 @@ questions rather than repeating links.
 ## Useful links
 
 - [Project overview](https://ravhello.github.io/presence-bridge/)
+- [Browser room-estimate replay]({{ site.baseurl }}/showcase/)
 - [Install with HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=ravhello&repository=presence-bridge&category=integration)
 - [Presence Pair on the App Store](https://apps.apple.com/app/id6808059201)
 - [English tutorial](tutorial.md) and [Italian tutorial](tutorial-it.md)
@@ -26,8 +27,8 @@ questions rather than repeating links.
 Presence Bridge brings local iPhone Bluetooth presence and estimated rooms to
 Home Assistant. Install the free MIT integration from HACS, enroll an iPhone
 through a temporary invitation with Presence Pair, and use receiver observations
-alongside your existing presence sensors. No developer cloud or subscription.
-The proprietary iPhone app is currently free during compatibility testing.
+alongside your existing presence sensors. Bluetooth observations are processed
+locally. The proprietary iPhone app is free to download from the App Store.
 Enrollment needs a compatible Windows receiver with MQTT, or experimental
 Linux/BlueZ. Passive proxies alone cannot enroll an iPhone. RSSI is not exact
 distance or proof that a person is absent.
@@ -37,21 +38,22 @@ distance or proof that a person is absent.
 Presence Bridge porta in Home Assistant la presenza Bluetooth locale degli
 iPhone e una stima della stanza. L'integrazione e i ricevitori sono gratuiti e
 MIT; si installa da HACS e si associa l'iPhone con un invito temporaneo e l'app
-Presence Pair. Non servono cloud dello sviluppatore o abbonamenti. L'app iPhone
-e proprietaria ed e attualmente gratuita durante i test di compatibilita; in
-futuro potrebbe diventare a pagamento. Per il primo abbinamento serve un
-ricevitore Windows compatibile con MQTT, oppure Linux/BlueZ sperimentale.
+Presence Pair. Le osservazioni Bluetooth sono elaborate localmente. L'app per
+iPhone è proprietaria e si scarica gratuitamente dall'App Store. L'abbinamento
+iniziale richiede un ricevitore Windows compatibile con MQTT oppure Linux/BlueZ
+sperimentale.
 I proxy passivi estendono la ricezione ma non eseguono il primo abbinamento.
 Il segnale aiuta a stimare la stanza del telefono, non misura metri precisi e
 non dimostra da solo l'assenza di una persona.
 
 ## Screenshots and artwork
 
+- [Animated browser replay](assets/presence-bridge-demo.gif) with synthetic observations
 - [Presence Pair app start screen](assets/presence-pair-home.jpg)
 - [Presence Pair app icon](assets/presence-pair-icon.png)
 - [Clearly labeled offline demo](demo.md), with no real pairing credentials
 
-These assets show the actual app UI, not somebody's home or private devices.
+These assets show the app UI and a labeled replay with synthetic observations.
 You may reproduce them unmodified to describe Presence Bridge/Presence Pair,
 with attribution to Riccardo Ravello. They do not license the proprietary iOS
 source or imply endorsement by Apple or Home Assistant. Do not use the Home

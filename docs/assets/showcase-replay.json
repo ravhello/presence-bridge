@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "simulation": true,
+  "room_fresh_for_s": 45,
+  "rooms": [
+    {
+      "id": "office",
+      "label": "Office"
+    },
+    {
+      "id": "living-room",
+      "label": "Living room"
+    }
+  ],
+  "steps": [
+    {
+      "id": "office",
+      "elapsed_s": 0,
+      "title": "Office signal",
+      "message": "Both receivers hear the demo phone. Office has the stronger fresh signal.",
+      "estimate_room_id": "office",
+      "status": "estimated",
+      "readings": [
+        {
+          "room_id": "office",
+          "rssi_dbm": -55,
+          "age_s": 0,
+          "fresh": true
+        },
+        {
+          "room_id": "living-room",
+          "rssi_dbm": -64,
+          "age_s": 0,
+          "fresh": true
+        }
+      ]
+    },
+    {
+      "id": "hold",
+      "elapsed_s": 5,
+      "title": "Small change, same estimate",
+      "message": "Living room is 3 dB stronger. Office remains the estimate so small signal changes do not switch the room.",
+      "estimate_room_id": "office",
+      "status": "estimated",
+      "readings": [
+        {
+          "room_id": "office",
+          "rssi_dbm": -58,
+          "age_s": 0,
+          "fresh": true
+        },
+        {
+          "room_id": "living-room",
+          "rssi_dbm": -55,
+          "age_s": 0,
+          "fresh": true
+        }
+      ]
+    },
+    {
+      "id": "handoff",
+      "elapsed_s": 12,
+      "title": "Living room becomes the estimate",
+      "message": "The new receiver is now 11 dB stronger. The coordinator switches the room estimate to Living room.",
+      "estimate_room_id": "living-room",
+      "status": "estimated",
+      "readings": [
+        {
+          "room_id": "office",
+          "rssi_dbm": -63,
+          "age_s": 0,
+          "fresh": true
+        },
+        {
+          "room_id": "living-room",
+          "rssi_dbm": -52,
+          "age_s": 0,
+          "fresh": true
+        }
+      ]
+    },
+    {
+      "id": "stale",
+      "elapsed_s": 58,
+      "title": "Room estimate unavailable",
+      "message": "There is no fresh receiver reading. The previous observations are shown as history, and the current room is unknown.",
+      "estimate_room_id": null,
+      "status": "unknown",
+      "readings": [
+        {
+          "room_id": "office",
+          "rssi_dbm": -63,
+          "age_s": 46,
+          "fresh": false
+        },
+        {
+          "room_id": "living-room",
+          "rssi_dbm": -52,
+          "age_s": 46,
+          "fresh": false
+        }
+      ]
+    }
+  ]
+}

@@ -51,9 +51,8 @@ opens the app directly. The Bluetooth exchange does not need phone Wi-Fi.
 The optional signal monitor and access to HA do need network connectivity.
 
 Install [Presence Pair from the App Store](https://apps.apple.com/app/id6808059201).
-The public app is free during testing; no TestFlight invitation or purchase is
-required. Apple approval and the Italian public listing were verified on
-November 4, 2026. This does not certify an untested receiver or installation mode.
+The app is free to download and requires iOS 17 or newer. Check the receiver
+requirements above before starting enrollment.
 
 ## Extra Coverage
 

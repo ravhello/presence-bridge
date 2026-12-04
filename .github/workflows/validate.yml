@@ -53,6 +53,7 @@ jobs:
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       - run: python -m pytest
+      - run: node --check docs/assets/showcase.js
       - run: node --test tests/test_app_launch.mjs tests/test_setup_panel.mjs
       - run: powershell -NoProfile -File bridge/windows/test-installer-access.ps1
       - run: powershell -NoProfile -File tools/build-release.ps1

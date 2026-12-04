@@ -17,9 +17,8 @@ addresses locally and expose presence, room, RSSI and tracker entities.
 ## Is everything free and open source?
 
 The HA integration and Windows/Linux receivers are free and MIT-licensed.
-The separate iPhone app is proprietary and currently free during compatibility
-testing. It may become paid in the future. The current release needs no purchase
-or subscription. There is no developer cloud account.
+The separate iPhone app is proprietary and free to download from the App Store.
+There is no developer cloud account.
 
 ## Can I install it from HACS?
 
