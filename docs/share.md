@@ -14,7 +14,7 @@ questions rather than repeating links.
 ## Useful links
 
 - [Project overview](https://ravhello.github.io/presence-bridge/)
-- [Browser room-estimate replay]({{ site.baseurl }}/showcase/)
+- [Interactive apartment demo]({{ site.baseurl }}/showcase/)
 - [Install with HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=ravhello&repository=presence-bridge&category=integration)
 - [Presence Pair on the App Store](https://apps.apple.com/app/id6808059201)
 - [English tutorial](tutorial.md) and [Italian tutorial](tutorial-it.md)
@@ -48,7 +48,7 @@ non dimostra da solo l'assenza di una persona.
 
 ## Screenshots and artwork
 
-- [Animated browser replay](assets/presence-bridge-demo.gif) with synthetic observations
+- [Animated apartment floor plan](assets/presence-bridge-demo.gif) with synthetic Bluetooth readings and a room estimate
 - [Presence Pair app start screen](assets/presence-pair-home.jpg)
 - [Presence Pair app icon](assets/presence-pair-icon.png)
 - [Clearly labeled offline demo](demo.md), with no real pairing credentials

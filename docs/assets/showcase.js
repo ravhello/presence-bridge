@@ -1,14 +1,15 @@
-/* The same SVG scene is used by the browser replay and its GIF export. */
+/* Replay controls and GIF framing share the apartment floor plan. */
 (() => {
     "use strict";
 
+    const { floorPlanSvg } = typeof module === "undefined"
+        ? window.PresenceShowcaseFloorPlan
+        : require("./showcase-floorplan.js");
     const colors = {
-        canvas: "#101e26", slate: "#182b36", border: "#395564",
+        canvas: "#101e26",
         bar: "#304854", text: "#e5eee9", muted: "#b6c8c8",
-        accent: "#88e0c3", secondary: "#88bcdc", unknown: "#f7c589",
+        accent: "#88e0c3", unknown: "#f7c589",
     };
-    const sceneWidth = 840;
-    const sceneHeight = 228;
     const frameWidth = 900;
     const frameHeight = 500;
     const playDelay = 2300;
@@ -54,76 +55,28 @@
         return { signal: reading.rssi_dbm + " dBm", status: freshness + age };
     }
 
-    function receiverCard(room, reading, step, x) {
-        const { signal, status } = readingText(reading);
-        const selected = room.id === step.estimate_room_id;
-        const emphasis = selected ? colors.accent : reading?.fresh ? colors.secondary : colors.muted;
-        const rssi = reading?.rssi_dbm;
-        const level = Number.isFinite(rssi) ? Math.min(1, Math.max(0, (rssi + 100) / 70)) : 0;
-        const width = Math.round(level * 337);
-        const barColor = reading?.fresh ? emphasis : "#758993";
-        return svgRect(x, 44, 394, 170, colors.canvas, selected ? colors.accent : colors.border, 13)
-            + svgText(x + 24, 81, room.label, 22, colors.text, 730)
-            + svgText(x + 372, 80, selected ? "Estimate" : "", 15, colors.accent, 700, "end")
-            + svgText(x + 25, 129, signal, 37, emphasis, 740)
-            + svgRect(x + 25, 147, 337, 7, colors.bar, "none", 3)
-            + (width > 0 ? svgRect(x + 25, 147, width, 7, barColor, "none", 3) : "")
-            + svgText(x + 25, 186, status, 16, colors.muted);
-    }
-
-    function receiverScene(replay, step) {
-        const cardOffsets = [12, 432];
-        const description = replay.rooms.map((room) => {
-            const { signal, status } = readingText(readingFor(step, room));
-            return room.label + ": " + signal + ", " + status + ".";
-        }).join(" ");
-        const heading = svgText(12, 24, "Receiver observations", 17, colors.muted, 680)
-            + svgText(826, 24, "RSSI · dBm", 15, colors.muted, 530, "end");
-        const cards = replay.rooms.map((room, index) =>
-            receiverCard(room, readingFor(step, room), step, cardOffsets[index])
-        ).join("");
-        return svgDocument("Receiver observations", description, sceneWidth, sceneHeight, heading + cards);
-    }
-
-    function messageLines(text, limit = 83) {
-        const lines = [""];
-        for (const word of text.split(" ")) {
-            const index = lines.length - 1;
-            const candidate = (lines[index] + " " + word).trimStart();
-            if (candidate.length > limit && lines[index]) {
-                lines.push(word);
-            } else {
-                lines[index] = candidate;
-            }
-        }
-        return lines;
-    }
-
     function gifFrame(replay, index) {
         const step = replay.steps[index];
         const estimate = roomLabel(replay, step);
         const emphasis = step.status === "unknown" ? colors.unknown : colors.accent;
-        const eventMessage = messageLines(step.message).map((line, row) =>
-            svgText(38, 216 + row * 22, line, 16, colors.muted)
-        ).join("");
-        const scene = "<svg x=\"29\" y=\"245\" width=\"840\" height=\"228\" viewBox=\"0 0 840 228\">"
-            + receiverScene(replay, step) + "</svg>";
+        const scene = "<svg x=\"36\" y=\"108\" width=\"828\" height=\"336\" viewBox=\"0 0 720 340\">"
+            + floorPlanSvg(step) + "</svg>";
         const body = svgRect(0, 0, frameWidth, frameHeight, colors.canvas)
-            + svgText(38, 43, "Presence Bridge · Offline simulation", 17, colors.accent, 740)
-            + svgText(38, 98, "Room presence demo", 42, colors.text, 750)
-            + svgText(862, 55, "Estimated room", 16, colors.muted, 600, "end")
-            + svgText(862, 95, estimate, 30, emphasis, 740, "end")
-            + svgRect(38, 130, 824, 5, colors.bar, "none", 3)
-            + svgRect(38, 130, 824 * (index + 1) / replay.steps.length, 5, emphasis, "none", 3)
-            + svgText(38, 180, step.title, 24, colors.text, 720)
-            + svgText(862, 180, "Step " + (index + 1) + " / " + replay.steps.length
-                + " · +" + step.elapsed_s + " s", 16, colors.muted, 620, "end")
-            + eventMessage + scene;
-        return svgDocument("Presence Bridge replay", step.title + ". " + step.message, frameWidth, frameHeight, body);
+            + svgText(38, 33, "Presence Bridge", 17, colors.accent, 740)
+            + svgText(38, 75, "Which room is my iPhone in?", 34, colors.text, 750)
+            + svgText(862, 36, "Estimated room", 16, colors.muted, 600, "end")
+            + svgText(862, 73, estimate, 30, emphasis, 740, "end")
+            + svgRect(38, 92, 824, 4, colors.bar, "none", 2)
+            + svgRect(38, 92, 824 * (index + 1) / replay.steps.length, 4, emphasis, "none", 2)
+            + scene
+            + svgText(38, 461, step.title, 18, colors.text, 700)
+            + svgText(38, 484, "Synthetic Bluetooth readings · Illustrative phone path", 14, colors.muted)
+            + svgText(862, 461, "+" + step.elapsed_s + " s", 17, colors.muted, 650, "end");
+        return svgDocument("Presence Bridge apartment demo", step.title + ". " + step.message, frameWidth, frameHeight, body);
     }
 
     function validateReplay(replay) {
-        if (replay.schema_version !== 1 || replay.simulation !== true || replay.rooms?.length !== 2
+        if (replay.schema_version !== 1 || replay.simulation !== true || replay.rooms?.length !== 3
             || !Array.isArray(replay.steps) || replay.steps.length < 2) {
             throw new Error("Unsupported replay data.");
         }
@@ -133,7 +86,7 @@
     function browserReplay(replay) {
         const find = (id) => document.getElementById(id);
         const [estimate, title, message] = ["estimate", "step-title", "step-message"].map(find);
-        const [visual, receiverList, announcement] = ["receiver-visual", "receiver-text", "replay-announcement"].map(find);
+        const [visual, receiverList, announcement] = ["floorplan", "receiver-text", "replay-announcement"].map(find);
         const [previous, play, next, slider, counter] = [
             "replay-prev", "replay-play", "replay-next", "replay-range", "replay-count",
         ].map(find);
@@ -164,7 +117,7 @@
             estimate.dataset.status = step.status;
             title.textContent = step.title;
             message.textContent = step.message;
-            visual.innerHTML = receiverScene(replay, step);
+            visual.innerHTML = floorPlanSvg(step);
             updateReadings(step);
             counter.textContent = (index + 1) + " / " + (last + 1) + " · +" + step.elapsed_s + " s";
             slider.value = index;
@@ -239,6 +192,6 @@
             });
     }
     if (typeof module !== "undefined") {
-        module.exports = { gifFrame, receiverScene, validateReplay };
+        module.exports = { gifFrame, validateReplay };
     }
 })();

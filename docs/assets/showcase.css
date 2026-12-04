@@ -31,7 +31,6 @@ button, input { font: inherit; }
 main { padding-block: clamp(29px, 6vw, 65px) 35px; }
 .intro { max-width: 700px; margin-bottom: 24px; }
 .intro p { margin: 8px 0 0; color: var(--muted); line-height: 1.5; }
-.intro .mode { margin: 0; color: var(--accent); font-size: .86rem; font-weight: 690; }
 h1 { margin: 4px 0 0; font-size: clamp(2.2rem, 5vw, 3.75rem); line-height: 1.07; letter-spacing: -.05em; }
 
 .replay {
@@ -55,8 +54,9 @@ h1 { margin: 4px 0 0; font-size: clamp(2.2rem, 5vw, 3.75rem); line-height: 1.07;
 .step-message { color: var(--muted); font-size: .9rem; }
 
 .signal-area { padding: 4px clamp(9px, 2.5vw, 24px) 15px; }
-.receiver-visual svg { display: block; width: 100%; height: auto; }
-.receiver-text { display: none; list-style: none; padding: 0; margin: 0; }
+.floorplan svg { display: block; width: 100%; height: auto; }
+.map-note { margin: 10px 0 0; color: var(--muted); font-size: .83rem; text-align: center; }
+.receiver-text { display: none; list-style: none; padding: 0; margin: 12px 0 0; }
 .receiver-text li {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -101,7 +101,6 @@ button.primary { border-color: var(--accent); background: var(--accent); color: 
     .readout, .controls { grid-template-columns: 1fr; }
 }
 @media (max-width: 430px) {
-    .receiver-visual { display: none; }
     .receiver-text { display: grid; gap: 7px; }
-    .signal-area { padding-inline: 16px; }
+    .map-note { font-size: .78rem; }
 }

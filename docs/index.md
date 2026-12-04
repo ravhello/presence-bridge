@@ -9,15 +9,15 @@ permalink: /
 Local iPhone presence and estimated rooms for Home Assistant. Bluetooth
 observations stay on the receivers and Home Assistant you control.
 
-**[Try the browser demo]({{ site.baseurl }}/showcase/)**
+**[Explore the apartment demo]({{ site.baseurl }}/showcase/)**
 | [Install with HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=ravhello&repository=presence-bridge&category=integration)
 | [Get the iPhone app](https://apps.apple.com/app/id6808059201)
 | [English setup](tutorial.md) | [Italian setup](tutorial-it.md)
 
-![Animated replay of a synthetic room handoff and signal expiry]({{ site.baseurl }}/assets/presence-bridge-demo.gif)
+![Apartment floor plan showing three Bluetooth receivers and the iPhone room estimate moving from the office to the living room]({{ site.baseurl }}/assets/presence-bridge-demo.gif)
 
-*The browser demo uses simulated observations to show how the room estimate
-responds to changing and stale receiver signals.*
+*Follow a phone through a sample apartment. Presence Bridge uses simulated
+Bluetooth readings from three receivers to highlight its estimated room.*
 
 ## What it helps with
 

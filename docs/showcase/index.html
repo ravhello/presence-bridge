@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="Follow a fictional phone through a Presence Bridge replay with room estimates and Bluetooth receiver readings.">
-  <title>Room presence demo · Presence Bridge</title>
+  <meta name="description" content="Follow an iPhone around a sample apartment and see how Presence Bridge estimates its room from Bluetooth signal strength.">
+  <title>Apartment demo · Presence Bridge</title>
   <link rel="stylesheet" href="../assets/showcase.css">
+  <script src="../assets/showcase-floorplan.js" defer></script>
   <script src="../assets/showcase.js" defer></script>
 </head>
 <body>
@@ -19,9 +20,8 @@
 
   <main class="wrap">
     <div class="intro">
-      <p class="mode">Offline simulation</p>
-      <h1>Room presence demo</h1>
-      <p>Follow a fictional phone as two Bluetooth receivers report signal strength. The replay shows when the room estimate stays put, switches, or becomes unknown.</p>
+      <h1>Which room is my iPhone in?</h1>
+      <p>Follow a phone through a sample apartment. Presence Bridge compares Bluetooth signals from three receivers and highlights the estimated room.</p>
     </div>
 
     <section class="replay" aria-labelledby="replay-title">
@@ -42,7 +42,8 @@
         </div>
 
         <div class="signal-area">
-          <div id="receiver-visual" class="receiver-visual"></div>
+          <div id="floorplan" class="floorplan"></div>
+          <p class="map-note">Synthetic Bluetooth readings · Illustrative phone path · Room-level estimate</p>
           <ul id="receiver-text" class="receiver-text" aria-label="Receiver readings"></ul>
         </div>
 

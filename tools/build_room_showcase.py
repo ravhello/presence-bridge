@@ -9,7 +9,7 @@ import argparse
 import importlib.util
 import json
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSET = ROOT / "docs" / "assets" / "showcase-replay.json"
 TESTS = ROOT / "tests"
 START = datetime(2026, 1, 1, tzinfo=UTC)
-ROOMS = (("office", "Office"), ("living-room", "Living room"))
+ROOMS = (("office", "Office"), ("hall", "Hall"), ("living-room", "Living room"))
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,36 +29,36 @@ class Step:
     id: str
     title: str
     message: str
-    rssi: tuple[int, int] | None = None
+    rssi: dict[str, int] = field(default_factory=dict)
 
 
 SCENARIO = (
     Step(
         0,
         "office",
-        "Office signal",
-        "Both receivers hear the demo phone. Office has the stronger fresh signal.",
-        (-55, -64),
+        "Office is the estimate",
+        "Office has the strongest fresh reading from the apartment's three receivers.",
+        {"office": -55, "hall": -61, "living-room": -64},
     ),
     Step(
         5,
         "hold",
-        "Small change, same estimate",
-        "Living room is 3 dB stronger. Office remains the estimate so small signal changes do not switch the room.",
-        (-58, -55),
+        "Office remains the estimate",
+        "Living room reads 3 dB stronger. The coordinator keeps Office as the estimated room.",
+        {"office": -58, "hall": -60, "living-room": -55},
     ),
     Step(
         12,
         "handoff",
         "Living room becomes the estimate",
-        "The new receiver is now 11 dB stronger. The coordinator switches the room estimate to Living room.",
-        (-63, -52),
+        "Living room now leads Office by 11 dB. The room estimate switches to Living room.",
+        {"office": -63, "living-room": -52},
     ),
     Step(
         58,
         "stale",
         "Room estimate unavailable",
-        "There is no fresh receiver reading. The previous observations are shown as history, and the current room is unknown.",
+        "All three readings are stale. The last signals remain in history, and the current room is unknown.",
     ),
 )
 
@@ -87,14 +87,14 @@ def build_replay() -> dict:
 
     namespace["_utcnow"] = replay_clock
     frames = []
+    room_labels = dict(ROOMS)
     for step in SCENARIO:
         now = START + timedelta(seconds=step.elapsed_s)
-        if step.rssi is not None:
-            for (room_id, label), strength in zip(ROOMS, step.rssi, strict=True):
-                receiver = harness.add_observer(
-                    coordinator, namespace, now, oid=room_id, rssi=strength
-                )
-                receiver.name = label
+        for room_id, strength in step.rssi.items():
+            receiver = harness.add_observer(
+                coordinator, namespace, now, oid=room_id, rssi=strength
+            )
+            receiver.name = room_labels[room_id]
         coordinator._expire_runtime_state()
         coordinator._resolve_identities()
 
