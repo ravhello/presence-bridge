@@ -2,7 +2,7 @@
 (() => {
     "use strict";
 
-    const { floorPlanSvg } = typeof module === "undefined"
+    const { floorPlanSvg, interpolatePhonePath } = typeof module === "undefined"
         ? window.PresenceShowcaseFloorPlan
         : require("./showcase-floorplan.js");
     const colors = {
@@ -12,7 +12,11 @@
     };
     const frameWidth = 900;
     const frameHeight = 500;
-    const playDelay = 2300;
+    const stepTiming = {
+        office: { hold: 700, travel: 350 },
+        hold: { hold: 650, travel: 900 },
+        handoff: { hold: 950, travel: 0 },
+    };
 
     function escapeSvg(value) {
         return String(value)
@@ -55,12 +59,22 @@
         return { signal: reading.rssi_dbm + " dBm", status: freshness + age };
     }
 
-    function gifFrame(replay, index) {
+    function motionPosition(fromStep, toStep, progress) {
+        const eased = progress * progress * (3 - 2 * progress);
+        return interpolatePhonePath(fromStep, toStep, eased);
+    }
+
+    function gifFrame(replay, index, motion) {
+        let position;
+        if (motion && motion.progress < 1) {
+            position = motionPosition(replay.steps[motion.fromIndex], replay.steps[index], motion.progress);
+            index = motion.fromIndex;
+        }
         const step = replay.steps[index];
         const estimate = roomLabel(replay, step);
         const emphasis = step.status === "unknown" ? colors.unknown : colors.accent;
         const scene = "<svg x=\"36\" y=\"108\" width=\"828\" height=\"336\" viewBox=\"0 0 720 340\">"
-            + floorPlanSvg(step) + "</svg>";
+            + floorPlanSvg(step, position) + "</svg>";
         const body = svgRect(0, 0, frameWidth, frameHeight, colors.canvas)
             + svgText(38, 33, "Presence Bridge", 17, colors.accent, 740)
             + svgText(38, 75, "Which room is my iPhone in?", 34, colors.text, 750)
@@ -91,9 +105,14 @@
             "replay-prev", "replay-play", "replay-next", "replay-range", "replay-count",
         ].map(find);
         const last = replay.steps.length - 1;
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
         let index = 0;
         let playing = false;
-        let timer = null;
+        let frame = null;
+        let previousTick = null;
+        let stepElapsed = 0;
+        let phone = null;
+        let links = [];
 
         function updateReadings(step) {
             const items = replay.rooms.map((room) => {
@@ -111,6 +130,10 @@
             receiverList.replaceChildren(...items);
         }
 
+        function renderPlaybackButton() {
+            play.textContent = playing ? "Pause replay" : index === last ? "Replay from start" : "Play replay";
+        }
+
         function render() {
             const step = replay.steps[index];
             estimate.textContent = roomLabel(replay, step);
@@ -118,36 +141,57 @@
             title.textContent = step.title;
             message.textContent = step.message;
             visual.innerHTML = floorPlanSvg(step);
+            phone = visual.querySelector("[data-phone-marker]");
+            links = visual.querySelectorAll("[data-signal-room]");
             updateReadings(step);
             counter.textContent = (index + 1) + " / " + (last + 1) + " · +" + step.elapsed_s + " s";
             slider.value = index;
             slider.setAttribute("aria-valuetext", "Step " + (index + 1) + " of " + (last + 1) + ". " + step.title);
             previous.disabled = index === 0;
             next.disabled = index === last;
-            play.textContent = playing ? "Pause replay" : index === last ? "Replay from start" : "Play replay";
+            renderPlaybackButton();
             announcement.textContent = step.title + ". Estimated room: " + estimate.textContent + ".";
         }
 
-        function stop() {
-            window.clearTimeout(timer);
-            timer = null;
+        function pause() {
+            if (frame !== null) window.cancelAnimationFrame(frame);
+            frame = null;
+            previousTick = null;
             playing = false;
+            renderPlaybackButton();
         }
 
-        function schedule() {
-            timer = window.setTimeout(() => {
+        function movePhone(position) {
+            if (!phone || !position) return;
+            const [x, y] = position;
+            phone.setAttribute("transform", "translate(" + x + " " + y + ")");
+            for (const link of links) {
+                link.setAttribute("x2", x);
+                link.setAttribute("y2", y);
+            }
+        }
+
+        function advance(timestamp) {
+            if (previousTick !== null) stepElapsed += timestamp - previousTick;
+            previousTick = timestamp;
+            const step = replay.steps[index];
+            const { hold, travel } = stepTiming[step.id] ?? { hold: 950, travel: 0 };
+            const travelTime = reduceMotion.matches ? 0 : travel;
+            if (stepElapsed >= hold + travelTime) {
                 index += 1;
-                if (index === last) {
-                    stop();
-                } else {
-                    schedule();
-                }
+                stepElapsed = 0;
+                if (index === last) pause();
                 render();
-            }, playDelay);
+            } else if (stepElapsed >= hold && travelTime > 0) {
+                const progress = (stepElapsed - hold) / travelTime;
+                movePhone(motionPosition(step, replay.steps[index + 1], progress));
+            }
+            if (playing) frame = window.requestAnimationFrame(advance);
         }
 
         function jump(target) {
-            stop();
+            pause();
+            stepElapsed = 0;
             index = target;
             render();
         }
@@ -157,19 +201,16 @@
         slider.addEventListener("input", () => jump(Number(slider.value)));
         play.addEventListener("click", () => {
             if (playing) {
-                stop();
+                pause();
             } else {
-                if (index === last) index = 0;
+                if (index === last) jump(0);
                 playing = true;
-                schedule();
+                renderPlaybackButton();
+                frame = window.requestAnimationFrame(advance);
             }
-            render();
         });
         document.addEventListener("visibilitychange", () => {
-            if (document.hidden && playing) {
-                stop();
-                render();
-            }
+            if (document.hidden && playing) pause();
         });
         slider.max = last;
         find("replay-status").hidden = true;

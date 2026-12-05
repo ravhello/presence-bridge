@@ -23,6 +23,9 @@
         text: "#e5eee9",
     };
     const roomFills = [palette.office, palette.living, palette.hall];
+    const doorwayX = {"office": 157, "living-room": 515};
+    const doorwayApproach = 193;
+    const hallLane = 285;
 
     // Door swings are drawn separately from the wall segments to show the actual openings.
     const building = "M323 300H43V35H677V300H385 M360 35V221 M43 221H131 M183 221H489 M541 221H677";
@@ -94,16 +97,16 @@
         return rooms.filter((room) => readings.get(room.id)?.fresh === true).map((room) => {
             const [x, y] = room.beacon;
             const color = room.id === estimated.id ? palette.accent : palette.signal;
-            return `<path data-signal-room="${room.id}" d="M${x} ${y}L${phoneX} ${phoneY}" stroke="${color}"
+            return `<line data-signal-room="${room.id}" x1="${x}" y1="${y}" x2="${phoneX}" y2="${phoneY}" stroke="${color}"
                 stroke-width="2" stroke-dasharray="4 7" stroke-linecap="round" stroke-opacity=".77"/>`;
         }).join("");
     }
 
-    function phoneMarker(estimated, position) {
+    function phoneMarker(position) {
         if (!position) return "";
         const [x, y] = position;
         return `<g data-phone-marker="illustrative" transform="translate(${x} ${y})">
-            <title>Illustrative iPhone marker in ${estimated.label}</title>
+            <title>Illustrative iPhone marker</title>
             <rect x="-49" y="-17" width="98" height="34" rx="10" fill="${palette.canvas}" stroke="${palette.accent}" stroke-width="1.8"/>
             <rect x="-35" y="-10" width="12" height="20" rx="3" fill="none" stroke="${palette.accent}" stroke-width="1.5"/>
             <path d="M-31-7h4" stroke="${palette.accent}" stroke-linecap="round"/>
@@ -111,12 +114,97 @@
         </g>`;
     }
 
-    function floorPlanSvg(step) {
-        const estimated = step.status === "estimated"
+    function estimatedRoom(step) {
+        return step?.status === "estimated"
             ? rooms.find((room) => room.id === step.estimate_room_id)
-            : null;
+            : undefined;
+    }
+
+    function phonePositionForStep(step) {
+        const estimated = estimatedRoom(step);
+        if (!estimated) return undefined;
+        if (step.id === "hold" && estimated.id === "office") return [220, 166];
+        return [...estimated.phone];
+    }
+
+    function distance([startX, startY], [endX, endY]) {
+        return Math.hypot(endX - startX, endY - startY);
+    }
+
+    function pointBetween([startX, startY], [endX, endY], fraction) {
+        return [
+            startX + (endX - startX) * fraction,
+            startY + (endY - startY) * fraction,
+        ];
+    }
+
+    function roomExit(room) {
+        const x = doorwayX[room.id];
+        return x === undefined ? [] : [[x, doorwayApproach], [x, hallLane]];
+    }
+
+    function roundedPath(waypoints) {
+        const points = [waypoints[0]];
+        for (let index = 1; index < waypoints.length - 1; index++) {
+            const previous = waypoints[index - 1];
+            const corner = waypoints[index];
+            const next = waypoints[index + 1];
+            const incoming = distance(corner, previous);
+            const outgoing = distance(corner, next);
+            const trim = Math.min(17, incoming * .35, outgoing * .35);
+            if (trim === 0) continue;
+
+            const entry = pointBetween(corner, previous, trim / incoming);
+            const exit = pointBetween(corner, next, trim / outgoing);
+            points.push(entry);
+            // Quadratic Bézier samples preserve the tangent at each joined segment.
+            for (let sample = 1; sample <= 12; sample++) {
+                const fraction = sample / 12;
+                points.push(pointBetween(
+                    pointBetween(entry, corner, fraction),
+                    pointBetween(corner, exit, fraction),
+                    fraction,
+                ));
+            }
+        }
+        points.push(waypoints.at(-1));
+        return points;
+    }
+
+    function pointAtDistance(points, fraction) {
+        const lengths = points.slice(1).map((point, index) => distance(points[index], point));
+        let remaining = fraction * lengths.reduce((total, length) => total + length, 0);
+        for (let index = 0; index < lengths.length; index++) {
+            const length = lengths[index];
+            if (length > 0 && remaining <= length) {
+                return pointBetween(points[index], points[index + 1], remaining / length);
+            }
+            remaining -= length;
+        }
+        return points.at(-1);
+    }
+
+    /** Progress is normalized distance along the route. Apply easing before calling when desired. */
+    function interpolatePhonePath(fromStep, toStep, progress) {
+        const start = phonePositionForStep(fromStep);
+        const finish = phonePositionForStep(toStep);
+        if (!start || !finish) return undefined;
+
+        if (progress <= 0 || !Number.isFinite(progress)) return start;
+        if (progress >= 1) return finish;
+
+        const fromRoom = estimatedRoom(fromStep);
+        const toRoom = estimatedRoom(toStep);
+        if (fromRoom.id === toRoom.id) return pointBetween(start, finish, progress);
+
+        const waypoints = [start, ...roomExit(fromRoom), ...roomExit(toRoom).reverse(), finish];
+        return pointAtDistance(roundedPath(waypoints), progress);
+    }
+
+    function floorPlanSvg(step, positionOverride) {
+        const estimated = estimatedRoom(step);
         const readings = new Map((step.readings ?? []).map((reading) => [reading.room_id, reading]));
-        const position = step.id === "hold" && estimated?.id === "office" ? [220, 166] : estimated?.phone;
+        const position = estimated ? (positionOverride ?? phonePositionForStep(step)) : undefined;
         const roomState = estimated ? `Estimated room: ${estimated.label}.` : "Current room estimate is unknown.";
         const labels = rooms.map((room) => {
             const [x, y] = room.title;
@@ -139,14 +227,14 @@
                 ${signalLinks(readings, estimated, position)}
                 ${labels}
                 ${receiverIcons(readings, estimated)}
-                ${phoneMarker(estimated, position)}
+                ${phoneMarker(position)}
             </g>
         </svg>`;
     }
 
     if (typeof module !== "undefined" && module.exports) {
-        module.exports = { floorPlanSvg };
+        module.exports = { floorPlanSvg, phonePositionForStep, interpolatePhonePath };
     } else {
-        globalThis.PresenceShowcaseFloorPlan = { floorPlanSvg };
+        globalThis.PresenceShowcaseFloorPlan = { floorPlanSvg, phonePositionForStep, interpolatePhonePath };
     }
 })();
