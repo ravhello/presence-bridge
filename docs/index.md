@@ -4,8 +4,6 @@ description: Local iPhone presence, room estimates and live Bluetooth signal in 
 permalink: /
 ---
 
-# Presence Bridge
-
 Local iPhone presence and estimated rooms for Home Assistant. Bluetooth
 observations stay on the receivers and Home Assistant you control.
 
