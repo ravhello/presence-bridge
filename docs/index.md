@@ -2,89 +2,69 @@
 title: Presence Bridge - iPhone Bluetooth presence for Home Assistant
 description: Local iPhone presence, room estimates and live Bluetooth signal in Home Assistant. Free MIT integration in HACS, with Windows and experimental Linux receivers.
 permalink: /
+portfolio_home: true
 ---
 
-Local iPhone presence and estimated rooms for Home Assistant. Bluetooth
-observations stay on the receivers and Home Assistant you control.
+<section class="project-hero" aria-labelledby="presence-title">
+  <div class="project-wrap project-hero-grid">
+    <div>
+      <h1 id="presence-title">Presence Bridge</h1>
+      <p class="project-lead">Bring local iPhone presence and estimated rooms into Home Assistant. Bluetooth observations stay on the receivers and Home Assistant you control.</p>
+      <div class="project-actions">
+        <a class="project-button" href="showcase/">Explore the apartment demo</a>
+        <a class="project-button project-button-secondary" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=ravhello&amp;repository=presence-bridge&amp;category=integration">Install with HACS</a>
+      </div>
+    </div>
+    <figure class="project-media">
+      <video width="800" height="444" controls muted playsinline preload="none" poster="assets/presence-bridge-demo-poster.webp" aria-label="Silent apartment replay" aria-describedby="presence-preview-caption">
+        <source src="assets/presence-bridge-demo.mp4" type="video/mp4">
+        <a href="assets/presence-bridge-demo.gif">Open the animated replay</a>
+      </video>
+      <figcaption id="presence-preview-caption">Three simulated receivers track how Bluetooth signal strength changes between rooms. <a href="assets/presence-bridge-demo.gif">Open the animated replay</a></figcaption>
+    </figure>
+  </div>
+</section>
 
-**[Explore the apartment demo]({{ site.baseurl }}/showcase/)**
-| [Install with HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=ravhello&repository=presence-bridge&category=integration)
-| [Get the iPhone app](https://apps.apple.com/app/id6808059201)
-| [English setup](tutorial.md) | [Italian setup](tutorial-it.md)
+<section class="project-wrap project-section" aria-labelledby="what-it-helps-with">
+  <h2 id="what-it-helps-with">One phone, several receivers</h2>
+  <div class="project-facts">
+    <article><h3>Enroll with Presence Pair</h3><p>The free App Store download handles one-time encrypted association on iOS 17 or later. A compatible pairing receiver is required.</p></article>
+    <article><h3>Observe Bluetooth locally</h3><p>A Windows or experimental Linux receiver sends bounded observations. Passive Bluetooth proxies can add coverage after enrollment.</p></article>
+    <article><h3>Use the estimated room in Home Assistant</h3><p>The integration resolves private Bluetooth addresses locally and exposes presence, room estimates and tracker entities.</p></article>
+  </div>
+  <nav class="project-links" aria-label="Presence Pair">
+    <a href="https://apps.apple.com/app/id6808059201">Get Presence Pair from the App Store ↗</a>
+    <a href="demo/">Offline app demo and QR</a>
+    <a href="privacy/">Privacy and security</a>
+    <a href="https://github.com/ravhello/presence-bridge/discussions">Community support ↗</a>
+  </nav>
+</section>
 
-![Apartment floor plan showing three Bluetooth receivers and the iPhone room estimate moving from the office to the living room]({{ site.baseurl }}/assets/presence-bridge-demo.gif)
+<section class="project-wrap project-section" aria-labelledby="release-024">
+  <h2 id="release-024">Install Presence Bridge</h2>
+  <p>The Home Assistant integration and receivers are free and MIT-licensed. Presence Pair is a separate proprietary app. Release 0.2.4 is in the default HACS catalog. Manual ZIP installation is also available.</p>
+  <p class="project-detail">The integration reports the current Person assignment with existing HA links preserved. To contribute to a Person’s state, assign the tracker in Settings › People. Room estimates use Bluetooth signal strength and can be combined with motion or other presence signals.</p>
+  <nav class="project-links" aria-label="Installation guides">
+    <a href="tutorial/">English setup</a>
+    <a href="tutorial-it/">Italian setup</a>
+    <a href="setup/">Choose your installation</a>
+    <a href="compatibility/">Tested compatibility</a>
+    <a href="release-0.2.4/">Release 0.2.4 notes</a>
+    <a href="https://github.com/ravhello/presence-bridge/releases/tag/v0.2.4">Release downloads ↗</a>
+  </nav>
+</section>
 
-*Follow a phone through a sample apartment. Presence Bridge uses simulated
-Bluetooth readings from three receivers to highlight its estimated room.*
-
-## What it helps with
-
-Enroll an iPhone without manually extracting its Bluetooth identity key, then
-use local observations as one signal for presence and estimated rooms. Combine
-these entities with motion sensors, GPS/Wi-Fi and your existing HA logic for
-comfort automations. You decide what the observations control.
-
-The **integration and receivers are free and MIT-licensed**. The separate iOS
-app is proprietary and free to download. Initial enrollment needs a compatible
-pairing receiver. Passive Bluetooth proxies can add coverage after enrollment.
-RSSI in dBm provides an estimate of room presence. Linux support is experimental.
-
-[Check requirements first](setup.md) | [Frequently asked questions](faq.md)
-
-## Release 0.2.4
-
-The free integration and Windows/Linux receivers are available in the
-[0.2.4 full release](https://github.com/ravhello/presence-bridge/releases/tag/v0.2.4).
-Search for Presence Bridge in the default HACS catalog; neither a custom
-repository nor beta opt-in is required. Manual ZIP installation is also available.
-Read the [release notes]({{ site.baseurl }}/release-0.2.4/)
-for installation, upgrade and compatibility limits.
-
-Install [Presence Pair from the App Store](https://apps.apple.com/app/id6808059201)
-for initial enrollment on iOS 17 or later. The normal App Store listing
-distributes the app. Check the [compatibility guide](compatibility.md) for the
-receiver and hardware configurations covered by physical testing.
-
-## Components
-
-Local Linux enrollment can run inside HA without MQTT when BlueZ, D-Bus,
-BLE advertising and read-only bond storage are accessible. Otherwise use a
-separate Windows or Linux receiver with MQTT. Linux is experimental. HA may run on
-a Raspberry Pi, HA OS, a VM or a Container elsewhere on the same LAN. The
-integration uses configured HA Bluetooth scanners but does not install drivers
-or configure the host radio. [Choose your installation](setup.md).
-
-**Presence Bridge for Home Assistant** is free and open source. It resolves
-private Bluetooth addresses locally and creates presence, room, and tracker
-entities.
-
-Assign each generated Bluetooth tracker in HA **Settings > People** if it should
-contribute to that Person's aggregate state. Presence Bridge reports the current
-assignment without modifying HA's internal person data. Existing links are preserved.
-
-**Windows observer** runs on an always-on computer with Bluetooth LE and sends
-fresh, bounded observations to the user's own MQTT broker.
-
-**Presence Pair for iPhone** performs the one-time encrypted association and is
-available from the App Store. It includes optional, previewable support reports.
-
-**Linux receiver (experimental)** supports headless BlueZ enrollment, in-process
-inside suitably configured HA or remotely over MQTT. [Linux setup](linux.md).
-
-## Start here
-
-- [English tutorial]({{ site.baseurl }}/tutorial/)
-- [Italian tutorial]({{ site.baseurl }}/tutorial-it/)
-- [Browser room-estimate demo]({{ site.baseurl }}/showcase/)
-- [Offline demo QR (app build 220+)]({{ site.baseurl }}/demo/)
-- [Windows observer]({{ site.baseurl }}/windows-observer/)
-- [Troubleshooting]({{ site.baseurl }}/troubleshooting/)
-- [Privacy]({{ site.baseurl }}/privacy/)
-- [Protocol and threat model]({{ site.baseurl }}/protocol/)
-- [Physical acceptance checklist]({{ site.baseurl }}/acceptance/)
-- [Final public-app test]({{ site.baseurl }}/public-app-test/)
-- [Ask the community](https://github.com/ravhello/presence-bridge/discussions)
-- [Introduce the project to others]({{ site.baseurl }}/share/)
-
-Presence Bridge is an independent project and is not affiliated with Nabu Casa,
-Apple, or Microsoft.
+<section class="project-wrap project-section" aria-labelledby="components">
+  <h2 id="components">Receiver and integration details</h2>
+  <p>Local Linux enrollment can run inside Home Assistant without MQTT when BlueZ, D-Bus, BLE advertising and read-only bond storage are available. A separate Windows or Linux receiver can send observations over MQTT. The integration uses configured Home Assistant Bluetooth scanners.</p>
+  <nav id="start-here" class="project-links" aria-label="More about Presence Bridge">
+    <a href="windows-observer/">Windows observer</a>
+    <a href="linux/">Experimental Linux receiver</a>
+    <a href="faq/">Frequently asked questions</a>
+    <a href="troubleshooting/">Troubleshooting</a>
+    <a href="protocol/">Protocol and threat model</a>
+    <a href="acceptance/">Physical acceptance checklist</a>
+    <a href="public-app-test/">Public-app test</a>
+    <a href="share/">Share Presence Bridge</a>
+  </nav>
+</section>
