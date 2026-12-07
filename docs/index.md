@@ -3,6 +3,13 @@ title: Presence Bridge - iPhone Bluetooth presence for Home Assistant
 description: Local iPhone presence, room estimates and live Bluetooth signal in Home Assistant. Free MIT integration in HACS, with Windows and experimental Linux receivers.
 permalink: /
 portfolio_home: true
+image:
+  path: /assets/presence-pair-featured.png
+  width: 1200
+  height: 630
+  alt: Presence Pair's iPhone onboarding screen beside a simulated Bluetooth apartment replay.
+twitter:
+  card: summary_large_image
 ---
 
 <section class="project-hero" aria-labelledby="presence-title">
@@ -27,10 +34,16 @@ portfolio_home: true
 
 <section class="project-wrap project-section" aria-labelledby="what-it-helps-with">
   <h2 id="what-it-helps-with">One phone, several receivers</h2>
-  <div class="project-facts">
-    <article><h3>Enroll with Presence Pair</h3><p>The free App Store download handles one-time encrypted association on iOS 17 or later. A compatible pairing receiver is required.</p></article>
-    <article><h3>Observe Bluetooth locally</h3><p>A Windows or experimental Linux receiver sends bounded observations. Passive Bluetooth proxies can add coverage after enrollment.</p></article>
-    <article><h3>Use the estimated room in Home Assistant</h3><p>The integration resolves private Bluetooth addresses locally and exposes presence, room estimates and tracker entities.</p></article>
+  <div class="presence-evidence">
+    <figure class="presence-phone">
+      <a href="https://apps.apple.com/app/id6808059201"><img src="assets/presence-pair-onboarding.webp" width="528" height="1147" loading="lazy" decoding="async" alt="Presence Pair iPhone screen showing Ready to pair and a Scan code button"></a>
+      <figcaption>Presence Pair’s onboarding screen. <a href="https://insightfully.it/en/projects/presence-pair/">See the Insightfully case ↗</a></figcaption>
+    </figure>
+    <div class="project-facts">
+      <article><h3>Enroll with Presence Pair</h3><p>The free App Store download handles one-time encrypted association on iOS 17 or later. A compatible pairing receiver is required.</p></article>
+      <article><h3>Observe Bluetooth locally</h3><p>A Windows or experimental Linux receiver sends bounded observations. Passive Bluetooth proxies can add coverage after enrollment.</p></article>
+      <article><h3>Use the estimated room in Home Assistant</h3><p>The integration resolves private Bluetooth addresses locally and exposes presence, room estimates and tracker entities.</p></article>
+    </div>
   </div>
   <nav class="project-links" aria-label="Presence Pair">
     <a href="https://apps.apple.com/app/id6808059201">Get Presence Pair from the App Store ↗</a>
