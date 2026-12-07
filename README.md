@@ -6,7 +6,7 @@ Local iPhone presence and room estimates for Home Assistant. Presence Bridge
 resolves rotating Bluetooth addresses on your own hardware and turns fresh
 receiver observations into Home Assistant entities.
 
-**[Explore the apartment demo](https://ravhello.github.io/presence-bridge/showcase/)** · [Install with HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=ravhello&repository=presence-bridge&category=integration) · [Get Presence Pair for iPhone](https://apps.apple.com/app/id6808059201)
+**[Explore the apartment demo](https://ravhello.github.io/presence-bridge/showcase/)** · [Install with HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=ravhello&repository=presence-bridge&category=integration) · [Get Presence Pair for iPhone](https://apps.apple.com/app/id6808059201) · [Insightfully case study](https://insightfully.it/en/projects/presence-pair/)
 
 ![Apartment floor plan showing three Bluetooth receivers and the estimated iPhone room changing from the office to the living room](docs/assets/presence-bridge-demo.gif)
 
