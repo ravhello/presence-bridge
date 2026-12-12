@@ -10,6 +10,7 @@ body.portfolio-page {
 .project-skip:focus { transform: none; }
 .project-hero { color: #fffef9; background: radial-gradient(ellipse at 83% 18%, #254e3b 0, transparent 53%), var(--portfolio-dark, #112c23); }
 .project-hero-grid { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); gap: clamp(1.3rem, 4vw, 3.8rem); align-items: center; padding-block: clamp(2.2rem, 6vw, 5rem); }
+.project-hero-docs { display: block; padding-block: clamp(2.2rem, 5vw, 4.25rem); }
 .portfolio-page .project-hero h1 { margin: 0; color: #fffef9; font-size: clamp(2.25rem, 5.2vw, 4.7rem); line-height: 1.01; letter-spacing: -.064em; text-wrap: balance; }
 .project-lead { color: #dce8df; font-size: clamp(1rem, 1.6vw, 1.2rem); max-width: 46ch; margin: 1.05rem 0 0; }
 .project-actions, .project-links { display: flex; flex-wrap: wrap; gap: .65rem; }
