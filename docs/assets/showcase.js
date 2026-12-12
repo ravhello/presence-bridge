@@ -17,6 +17,20 @@
         hold: { hold: 650, travel: 900 },
         handoff: { hold: 950, travel: 0 },
     };
+    const pairingSteps = [
+        {
+            title: "Scan the demo QR",
+            message: "Presence Pair reads the QR preview shown by Presence Bridge.",
+            result: "Ready to scan",
+            hold: 1250,
+        },
+        {
+            title: "iPhone linked",
+            message: "In a real setup, a compatible nearby receiver completes the association. The demo now follows the linked phone.",
+            result: "Link complete",
+            hold: 1350,
+        },
+    ];
 
     function escapeSvg(value) {
         return String(value)
@@ -50,13 +64,45 @@
         return step.readings.find((reading) => reading.room_id === room.id);
     }
 
-    function readingText(reading) {
+    function readingText(reading, elapsed) {
         if (reading?.rssi_dbm == null) {
             return { signal: "—", status: "No observation" };
         }
         const freshness = reading.fresh ? "Fresh" : "Stale";
-        const age = reading.age_s == null ? "" : " · " + reading.age_s + " s ago";
+        const sampled = elapsed - reading.age_s;
+        const age = reading.age_s == null ? "" : ` · ${reading.age_s} s ago · ${clock(sampled)}`;
         return { signal: reading.rssi_dbm + " dBm", status: freshness + age };
+    }
+
+    function clock(seconds) {
+        return [Math.floor(seconds / 60), seconds % 60].map((part) => String(part).padStart(2, "0")).join(":");
+    }
+
+    function inspectObservation(replay, index) {
+        const step = replay.steps[index];
+        const estimate = roomLabel(replay, step);
+        const strongest = step.readings.filter((reading) => reading.fresh).reduce(
+            (best, reading) => !best || reading.rssi_dbm > best.rssi_dbm ? reading : best, null,
+        );
+        const selected = step.readings.find((reading) => reading.room_id === step.estimate_room_id);
+        const switchedAt = replay.steps.findLastIndex((item, position) => {
+            const previous = replay.steps[position - 1];
+            return position <= index && item.status === "estimated" && previous?.status === "estimated"
+                && item.estimate_room_id !== previous.estimate_room_id;
+        });
+        const lightStep = switchedAt >= 0 ? replay.steps[switchedAt] : null;
+        const litRoom = lightStep?.estimate_room_id ?? null;
+        let decision = "No fresh readings remain. The current room is unknown.";
+        if (selected && strongest) {
+            decision = strongest.room_id === selected.room_id
+                ? estimate + " has the strongest fresh reading."
+                : `A ${strongest.rssi_dbm - selected.rssi_dbm} dB lead is too small to switch rooms. The estimate stays in ${estimate}.`;
+        }
+        return {
+            estimate, decision, litRoom,
+            action: switchedAt === index ? "triggered" : litRoom ? "retained" : "waiting",
+            lightLabel: lightStep ? roomLabel(replay, lightStep) : null,
+        };
     }
 
     function motionPosition(fromStep, toStep, progress) {
@@ -101,10 +147,17 @@
         const find = (id) => document.getElementById(id);
         const [estimate, title, message] = ["estimate", "step-title", "step-message"].map(find);
         const [visual, receiverList, announcement] = ["floorplan", "receiver-text", "replay-announcement"].map(find);
+        const [estimateLabel, pairingScene, pairingResult, signalScene, decision] = [
+            "estimate-label", "pairing-scene", "pairing-result", "signal-scene", "decision",
+        ].map(find);
+        const [automation, automationEvent, automationDetail] = [
+            "automation", "automation-event", "automation-detail",
+        ].map(find);
+        const stages = [...document.querySelectorAll("[data-stage]")];
         const [previous, play, next, slider, counter] = [
             "replay-prev", "replay-play", "replay-next", "replay-range", "replay-count",
         ].map(find);
-        const last = replay.steps.length - 1;
+        const last = replay.steps.length + pairingSteps.length - 1;
         const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
         let index = 0;
         let playing = false;
@@ -116,7 +169,8 @@
 
         function updateReadings(step) {
             const items = replay.rooms.map((room) => {
-                const { signal, status } = readingText(readingFor(step, room));
+                const reading = readingFor(step, room);
+                const { signal, status } = readingText(reading, step.elapsed_s);
                 const li = document.createElement("li");
                 const label = document.createElement("span");
                 const value = document.createElement("strong");
@@ -124,6 +178,8 @@
                 label.textContent = room.label;
                 value.textContent = signal;
                 freshness.textContent = status;
+                li.dataset.fresh = String(reading?.fresh === true);
+                li.dataset.selected = String(room.id === step.estimate_room_id);
                 li.append(label, value, freshness);
                 return li;
             });
@@ -134,23 +190,62 @@
             play.textContent = playing ? "Pause replay" : index === last ? "Replay from start" : "Play replay";
         }
 
+        function setStage(name) {
+            for (const stage of stages) {
+                if (stage.dataset.stage === name) stage.setAttribute("aria-current", "step");
+                else stage.removeAttribute("aria-current");
+            }
+        }
+
+        function showAutomation(state, step) {
+            automation.dataset.action = state.action;
+            if (state.action === "triggered") {
+                automationEvent.textContent = state.lightLabel + " light turns on";
+                automationDetail.textContent = "The change of room triggers the example light.turn_on action.";
+            } else if (state.action === "retained") {
+                automationEvent.textContent = "No new command";
+                automationDetail.textContent = state.lightLabel + " light stays on. "
+                    + (step.status === "unknown" ? "The room is unknown." : "The estimated room has not changed.");
+            } else {
+                automationEvent.textContent = "Watching for a room change";
+                automationDetail.textContent = "The rule uses changes between two known rooms.";
+            }
+        }
+
         function render() {
-            const step = replay.steps[index];
-            estimate.textContent = roomLabel(replay, step);
-            estimate.dataset.status = step.status;
+            const pairing = pairingSteps[index];
+            const sceneIndex = index - pairingSteps.length;
+            const step = pairing ?? replay.steps[sceneIndex];
+            pairingScene.hidden = !pairing;
+            signalScene.hidden = Boolean(pairing);
+            estimateLabel.textContent = pairing ? "Pairing preview" : "Estimated room";
+            if (pairing) {
+                setStage("pair");
+                pairingScene.dataset.linked = String(index > 0);
+                pairingResult.textContent = pairing.result;
+                estimate.textContent = pairing.result;
+                estimate.dataset.status = "pairing";
+            } else {
+                const state = inspectObservation(replay, sceneIndex);
+                setStage(state.action === "triggered" ? "action" : sceneIndex === 0 ? "observe" : "estimate");
+                estimate.textContent = state.estimate;
+                estimate.dataset.status = step.status;
+                decision.textContent = state.decision;
+                visual.innerHTML = floorPlanSvg(step, undefined, state.litRoom);
+                phone = visual.querySelector("[data-phone-marker]");
+                links = visual.querySelectorAll("[data-signal-room]");
+                updateReadings(step);
+                showAutomation(state, step);
+            }
             title.textContent = step.title;
             message.textContent = step.message;
-            visual.innerHTML = floorPlanSvg(step);
-            phone = visual.querySelector("[data-phone-marker]");
-            links = visual.querySelectorAll("[data-signal-room]");
-            updateReadings(step);
-            counter.textContent = (index + 1) + " / " + (last + 1) + " · +" + step.elapsed_s + " s";
+            counter.textContent = `${index + 1} / ${last + 1}${pairing ? "" : " · " + clock(step.elapsed_s)}`;
             slider.value = index;
             slider.setAttribute("aria-valuetext", "Step " + (index + 1) + " of " + (last + 1) + ". " + step.title);
             previous.disabled = index === 0;
             next.disabled = index === last;
             renderPlaybackButton();
-            announcement.textContent = step.title + ". Estimated room: " + estimate.textContent + ".";
+            announcement.textContent = step.title + "." + (pairing ? "" : " " + automationEvent.textContent + ".");
         }
 
         function pause() {
@@ -174,8 +269,11 @@
         function advance(timestamp) {
             if (previousTick !== null) stepElapsed += timestamp - previousTick;
             previousTick = timestamp;
-            const step = replay.steps[index];
-            const { hold, travel } = stepTiming[step.id] ?? { hold: 950, travel: 0 };
+            const pairing = pairingSteps[index];
+            const sceneIndex = index - pairingSteps.length;
+            const step = replay.steps[sceneIndex];
+            const { hold, travel } = pairing ? { hold: pairing.hold, travel: 0 }
+                : stepTiming[step.id] ?? { hold: 950, travel: 0 };
             const travelTime = reduceMotion.matches ? 0 : travel;
             if (stepElapsed >= hold + travelTime) {
                 index += 1;
@@ -184,7 +282,7 @@
                 render();
             } else if (stepElapsed >= hold && travelTime > 0) {
                 const progress = (stepElapsed - hold) / travelTime;
-                movePhone(motionPosition(step, replay.steps[index + 1], progress));
+                movePhone(motionPosition(step, replay.steps[sceneIndex + 1], progress));
             }
             if (playing) frame = window.requestAnimationFrame(advance);
         }
@@ -233,6 +331,6 @@
             });
     }
     if (typeof module !== "undefined") {
-        module.exports = { gifFrame, validateReplay };
+        module.exports = { gifFrame, validateReplay, inspectObservation, readingText };
     }
 })();

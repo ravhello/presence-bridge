@@ -201,8 +201,25 @@
         return pointAtDistance(roundedPath(waypoints), progress);
     }
 
-    function floorPlanSvg(step, positionOverride) {
+    function lightMarker(room) {
+        if (!room) return "";
+        const [x, y] = {
+            "office": [261, 178],
+            "living-room": [618, 190],
+            "hall": [660, 268],
+        }[room.id];
+        return `<g data-room-light="${room.id}" transform="translate(${x} ${y})">
+            <title>${room.label} light on in the simulated automation</title>
+            <circle r="23" fill="#ffd587" opacity=".16"/>
+            <circle r="16" fill="#372d21" stroke="#ffd587" stroke-width="1.5"/>
+            <path d="M-5-3a5 5 0 1 1 10 0c0 3-2 4-2 6h-6c0-2-2-3-2-6zm2 9h6m-4 3h2"
+                fill="none" stroke="#ffd587" stroke-width="1.7" stroke-linecap="round"/>
+        </g>`;
+    }
+
+    function floorPlanSvg(step, positionOverride, litRoom) {
         const estimated = estimatedRoom(step);
+        const lit = rooms.find((room) => room.id === litRoom);
         const readings = new Map((step.readings ?? []).map((reading) => [reading.room_id, reading]));
         const position = estimated ? (positionOverride ?? phonePositionForStep(step)) : undefined;
         const roomState = estimated ? `Estimated room: ${estimated.label}.` : "Current room estimate is unknown.";
@@ -215,7 +232,7 @@
         return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" width="720" height="340"
             role="img" aria-label="Illustrative apartment floor plan. ${roomState}">
             <title>Illustrative apartment floor plan</title>
-            <desc>${roomState} Receivers are shown in the office, living room and hall. The iPhone marker is schematic.</desc>
+            <desc>${roomState}${lit ? " Example light is on in " + lit.label + "." : ""} Receivers are shown in the office, living room and hall. The iPhone marker is schematic.</desc>
             <rect x="0" y="0" width="720" height="340" rx="18" fill="${palette.canvas}"/>
             <g font-family="system-ui, Segoe UI, sans-serif">
                 ${roomAreas(estimated)}
@@ -227,6 +244,7 @@
                 ${signalLinks(readings, estimated, position)}
                 ${labels}
                 ${receiverIcons(readings, estimated)}
+                ${lightMarker(lit)}
                 ${phoneMarker(position)}
             </g>
         </svg>`;

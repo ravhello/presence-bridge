@@ -6,12 +6,18 @@ Local iPhone presence and room estimates for Home Assistant. Presence Bridge
 resolves rotating Bluetooth addresses on your own hardware and turns fresh
 receiver observations into Home Assistant entities.
 
-**[Explore the apartment demo](https://ravhello.github.io/presence-bridge/showcase/)** · [Install with HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=ravhello&repository=presence-bridge&category=integration) · [Get Presence Pair for iPhone](https://apps.apple.com/app/id6808059201) · [Insightfully case study](https://insightfully.it/en/projects/presence-pair/)
+**[Play the interactive apartment demo](https://ravhello.github.io/presence-bridge/showcase/)** · [Install with HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=ravhello&repository=presence-bridge&category=integration) · [Get Presence Pair for iPhone](https://apps.apple.com/app/id6808059201) · [Insightfully case study](https://insightfully.it/en/projects/#presence-pair)
 
 ![Apartment floor plan showing three Bluetooth receivers and the estimated iPhone room changing from the office to the living room](docs/assets/presence-bridge-demo.gif)
 
-*The phone follows an illustrative path. The coordinator compares synthetic
-Bluetooth readings from three receivers and highlights the estimated room.*
+The browser demo follows a simulated QR association through Bluetooth readings,
+a room estimate and an example Home Assistant light rule. Step through the
+replay to inspect RSSI, sample times and why the room changes or becomes
+unknown. Its four Bluetooth snapshots come from the project coordinator
+running on synthetic data. The example light action runs inside the demo.
+
+The [offline iPhone QR preview](https://ravhello.github.io/presence-bridge/demo/)
+opens a simulated pairing flow in the installed Presence Pair app.
 
 ## From Bluetooth to Home Assistant
 

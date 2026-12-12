@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="Follow an iPhone around a sample apartment and see how Presence Bridge estimates its room from Bluetooth signal strength.">
+  <meta name="description" content="Follow simulated iPhone pairing, Bluetooth receiver readings and a room-based light automation in Home Assistant.">
   <title>Apartment demo · Presence Bridge</title>
-  <link rel="stylesheet" href="../assets/showcase.css">
-  <script src="../assets/showcase-floorplan.js?v=2" defer></script>
-  <script src="../assets/showcase.js?v=2" defer></script>
+  <link rel="icon" href="../assets/presence-pair-icon.png">
+  <link rel="stylesheet" href="../assets/showcase.css?v=3">
+  <script src="../assets/showcase-floorplan.js?v=3" defer></script>
+  <script src="../assets/showcase.js?v=3" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -20,18 +21,24 @@
 
   <main class="wrap">
     <div class="intro">
-      <h1>Which room is my iPhone in?</h1>
-      <p>Follow a phone through a sample apartment. Presence Bridge compares Bluetooth signals from three receivers and highlights the estimated room.</p>
+      <h1>From iPhone pairing to room automation</h1>
+      <p>Scan a demo QR code, follow three Bluetooth receivers and see when a change of room can turn on a light in Home Assistant.</p>
     </div>
 
     <section class="replay" aria-labelledby="replay-title">
-      <h2 id="replay-title" class="sr-only">Room estimate replay</h2>
+      <h2 id="replay-title" class="sr-only">Presence Pair and Presence Bridge replay</h2>
       <p id="replay-status" class="load-status" role="status">Loading the synthetic replay…</p>
       <noscript><p class="load-status">Open the <a href="../assets/showcase-replay.json">synthetic replay data</a> to inspect the recorded steps.</p></noscript>
       <div id="replay-content" hidden>
+        <ol class="stages" aria-label="From phone to automation">
+          <li data-stage="pair" aria-current="step"><span>1</span> Pair iPhone</li>
+          <li data-stage="observe"><span>2</span> Read Bluetooth</li>
+          <li data-stage="estimate"><span>3</span> Estimate room</li>
+          <li data-stage="action"><span>4</span> Turn on light</li>
+        </ol>
         <div class="readout">
           <div>
-            <p class="readout-label">Estimated room</p>
+            <p id="estimate-label" class="readout-label">Estimated room</p>
             <p id="estimate" class="estimate"></p>
           </div>
           <div>
@@ -41,12 +48,40 @@
           </div>
         </div>
 
-        <div class="signal-area">
-          <div id="floorplan" class="floorplan"></div>
-          <p class="map-note">Synthetic Bluetooth readings · Illustrative phone path · Room-level estimate</p>
-          <ul id="receiver-text" class="receiver-text" aria-label="Receiver readings"></ul>
+        <div id="pairing-scene" class="pairing-scene">
+          <figure class="phone-preview">
+            <img src="../assets/presence-pair-onboarding.webp" width="528" height="1147" alt="Presence Pair onboarding, showing a Scan code button">
+            <figcaption>Presence Pair for iPhone</figcaption>
+          </figure>
+          <div class="pairing-card">
+            <p class="readout-label">Home Assistant · Presence Bridge</p>
+            <div class="qr-preview">
+              <img src="../assets/presence-pair-demo.png" width="144" height="144" alt="Public offline pairing preview QR code">
+            </div>
+            <p id="pairing-result" class="pairing-result">Ready to scan</p>
+            <a href="../demo/">Try the offline QR in the iPhone app</a>
+          </div>
         </div>
 
+        <div id="signal-scene" class="signal-area" hidden>
+          <div id="floorplan" class="floorplan"></div>
+          <p class="map-note">Illustrative phone path · Room-level estimate</p>
+          <div class="technical-readout">
+            <section class="measurements" aria-labelledby="sample-title">
+              <h3 id="sample-title">Receiver readings</h3>
+              <ul id="receiver-text" class="receiver-text"></ul>
+              <p id="decision" class="decision"></p>
+            </section>
+            <section id="automation" class="automation" aria-labelledby="automation-title">
+              <p class="readout-label">Home Assistant · example rule</p>
+              <h3 id="automation-title">Light on room change</h3>
+              <p id="automation-event" class="automation-event"></p>
+              <p id="automation-detail" class="automation-detail"></p>
+            </section>
+          </div>
+        </div>
+
+        <p class="simulation-note">Offline simulation with synthetic readings. No phone or Home Assistant instance is connected.</p>
         <p id="replay-announcement" class="sr-only" aria-live="polite" aria-atomic="true"></p>
         <div class="controls">
           <div class="buttons" aria-label="Replay controls" role="group">
@@ -65,10 +100,21 @@
       </div>
     </section>
 
+    <details class="inspect">
+      <summary>How the coordinator chooses a room</summary>
+      <div>
+        <p><strong>Compare samples close in time.</strong> The room selector compares observations up to 30 seconds older than the newest sample. RSSI is received signal power in dBm. It can change with walls and phone orientation.</p>
+        <p><strong>Hold the current room through small changes.</strong> A different receiver needs to lead the current one by more than 6 dB while both are eligible. At 00:05 the difference is 3 dB, so the estimate stays in Office.</p>
+        <p><strong>Mark the room unknown as readings age.</strong> The live room estimate requires a sample at most 45 seconds old. An unknown room is separate from Home Assistant's presence state. The example light rule sends no new command in this state.</p>
+        <p><a href="../live-signal/">Live signal and timestamps</a> · <a href="../compatibility/">Receiver compatibility</a></p>
+      </div>
+    </details>
+
     <nav class="project-links" aria-label="More about Presence Bridge">
       <a href="../setup/">Installation guide</a>
       <a href="../demo/">Presence Pair app preview</a>
       <a href="../assets/showcase-replay.json">Synthetic replay data</a>
+      <a href="https://insightfully.it/en/projects/#presence-pair">Insightfully case study</a>
     </nav>
   </main>
 </body>

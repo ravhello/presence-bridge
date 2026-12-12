@@ -18,7 +18,7 @@ twitter:
       <h1 id="presence-title">Presence Bridge</h1>
       <p class="project-lead">Bring local iPhone presence and estimated rooms into Home Assistant. Bluetooth observations stay on the receivers and Home Assistant you control.</p>
       <div class="project-actions">
-        <a class="project-button" href="showcase/">Explore the apartment demo</a>
+        <a class="project-button" href="showcase/">Play the apartment demo</a>
         <a class="project-button project-button-secondary" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=ravhello&amp;repository=presence-bridge&amp;category=integration">Install with HACS</a>
       </div>
     </div>
@@ -27,7 +27,7 @@ twitter:
         <source src="assets/presence-bridge-demo.mp4" type="video/mp4">
         <a href="assets/presence-bridge-demo.gif">Open the animated replay</a>
       </video>
-      <figcaption id="presence-preview-caption">Three simulated receivers track how Bluetooth signal strength changes between rooms. <a href="assets/presence-bridge-demo.gif">Open the animated replay</a></figcaption>
+      <figcaption id="presence-preview-caption">Preview three simulated Bluetooth receivers. The <a href="showcase/">interactive demo</a> follows the whole flow from QR pairing to a Home Assistant light rule.</figcaption>
     </figure>
   </div>
 </section>
@@ -37,12 +37,12 @@ twitter:
   <div class="presence-evidence">
     <figure class="presence-phone">
       <a href="https://apps.apple.com/app/id6808059201"><img src="assets/presence-pair-onboarding.webp" width="528" height="1147" loading="lazy" decoding="async" alt="Presence Pair iPhone screen showing Ready to pair and a Scan code button"></a>
-      <figcaption>Presence Pair’s onboarding screen. <a href="https://insightfully.it/en/projects/presence-pair/">See the Insightfully case ↗</a></figcaption>
+      <figcaption>Presence Pair’s onboarding screen. <a href="https://insightfully.it/en/projects/#presence-pair">See the Insightfully case ↗</a></figcaption>
     </figure>
     <div class="project-facts">
       <article><h3>Enroll with Presence Pair</h3><p>The free App Store download handles one-time encrypted association on iOS 17 or later. A compatible pairing receiver is required.</p></article>
       <article><h3>Observe Bluetooth locally</h3><p>A Windows or experimental Linux receiver sends bounded observations. Passive Bluetooth proxies can add coverage after enrollment.</p></article>
-      <article><h3>Use the estimated room in Home Assistant</h3><p>The integration resolves private Bluetooth addresses locally and exposes presence, room estimates and tracker entities.</p></article>
+      <article><h3>Use the estimated room in Home Assistant</h3><p>Presence Bridge compares signal strength and sample age. An example rule can turn on a light when the estimated room changes.</p></article>
     </div>
   </div>
   <nav class="project-links" aria-label="Presence Pair">
