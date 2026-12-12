@@ -80,6 +80,7 @@
 
     function inspectObservation(replay, index) {
         const step = replay.steps[index];
+        const previous = replay.steps[index - 1];
         const estimate = roomLabel(replay, step);
         const strongest = step.readings.filter((reading) => reading.fresh).reduce(
             (best, reading) => !best || reading.rssi_dbm > best.rssi_dbm ? reading : best, null,
@@ -92,11 +93,15 @@
         });
         const lightStep = switchedAt >= 0 ? replay.steps[switchedAt] : null;
         const litRoom = lightStep?.estimate_room_id ?? null;
-        let decision = "No fresh readings remain. The current room is unknown.";
+        let decision = "The samples expired, so the room becomes unknown. Presence is tracked separately.";
         if (selected && strongest) {
+            const priorSample = step.readings.find((reading) => reading.room_id === previous?.estimate_room_id);
             decision = strongest.room_id === selected.room_id
                 ? estimate + " has the strongest fresh reading."
-                : `A ${strongest.rssi_dbm - selected.rssi_dbm} dB lead is too small to switch rooms. The estimate stays in ${estimate}.`;
+                : `A ${strongest.rssi_dbm - selected.rssi_dbm} dB lead is within the 6 dB margin. The estimate stays in ${estimate}.`;
+            if (switchedAt === index && priorSample?.fresh) {
+                decision = `${estimate} leads ${roomLabel(replay, previous)} by ${selected.rssi_dbm - priorSample.rssi_dbm} dB and passes the 6 dB switching margin.`;
+            }
         }
         return {
             estimate, decision, litRoom,
@@ -159,7 +164,9 @@
         ].map(find);
         const last = replay.steps.length + pairingSteps.length - 1;
         const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-        let index = 0;
+        const handoff = replay.steps.findIndex((step) => step.id === "handoff");
+        let index = handoff >= 0 ? pairingSteps.length + handoff : 0;
+        let overview = true;
         let playing = false;
         let frame = null;
         let previousTick = null;
@@ -187,7 +194,9 @@
         }
 
         function renderPlaybackButton() {
-            play.textContent = playing ? "Pause replay" : index === last ? "Replay from start" : "Play replay";
+            if (playing) play.textContent = "Pause replay";
+            else if (overview || index === 0) play.textContent = "Play replay";
+            else play.textContent = index === last ? "Replay from start" : "Resume replay";
         }
 
         function setStage(name) {
@@ -290,6 +299,7 @@
         function jump(target) {
             pause();
             stepElapsed = 0;
+            overview = false;
             index = target;
             render();
         }
@@ -301,7 +311,7 @@
             if (playing) {
                 pause();
             } else {
-                if (index === last) jump(0);
+                if (overview || index === last) jump(0);
                 playing = true;
                 renderPlaybackButton();
                 frame = window.requestAnimationFrame(advance);
